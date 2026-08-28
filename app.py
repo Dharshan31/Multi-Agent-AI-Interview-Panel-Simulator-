@@ -84,12 +84,16 @@ def get_document_input(label: str, key_prefix: str, container=st):
 
 def plot_drift_chart(persona_names, initial_scores, revised_scores):
     """Bar chart: each agent's score before vs after the debate.
-    Also offers the chart itself as a downloadable PNG."""
+    Also offers the chart itself as a downloadable PNG, and includes a
+    text description below it for accessibility (screen readers cannot
+    read the contents of an image)."""
     x = np.arange(len(persona_names))
     width = 0.35
     fig, ax = plt.subplots()
-    ax.bar(x - width / 2, initial_scores, width, label="Before Debate")
-    ax.bar(x + width / 2, revised_scores, width, label="After Debate")
+    bars1 = ax.bar(x - width / 2, initial_scores, width, label="Before Debate")
+    bars2 = ax.bar(x + width / 2, revised_scores, width, label="After Debate")
+    ax.bar_label(bars1, padding=3)
+    ax.bar_label(bars2, padding=3)
     ax.set_ylabel("Score (out of 10)")
     ax.set_title("Opinion Drift During Debate")
     ax.set_xticks(x)
@@ -97,6 +101,18 @@ def plot_drift_chart(persona_names, initial_scores, revised_scores):
     ax.set_ylim(0, 10)
     ax.legend()
     st.pyplot(fig)
+
+    # Text alternative to the chart image, for screen readers and quick scanning
+    summary_lines = [
+        f"- **{name}**: {before} → {after}"
+        + (" (changed)" if before != after else " (unchanged)")
+        for name, before, after in zip(persona_names, initial_scores, revised_scores)
+    ]
+    st.caption("Chart data (text alternative): " + "; ".join(
+        f"{name} {before}\u2192{after}" for name, before, after in zip(persona_names, initial_scores, revised_scores)
+    ))
+    with st.expander("View drift data as text (accessibility)"):
+        st.markdown("\n".join(summary_lines))
 
     buf = io.BytesIO()
     fig.savefig(buf, format="png", bbox_inches="tight")
