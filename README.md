@@ -33,9 +33,31 @@ Built for the PromptWars x HackClub challenge (VIT Chennai, Aug 2026).
 8. **Multi-candidate support** — evaluate one candidate, then move to the
    next, and revisit any past candidate's report.
 
+## Extra features beyond the requirements
+- **Distinct agent voices** — each persona has its own communication style
+  (precise/technical, warm/culture-focused, pragmatic/business, blunt/skeptical)
+- **Interactive chat-style debate** — rendered as a live back-and-forth, not a wall of text
+- **Judge Confidence Meter** — visualizes the final confidence level
+- **Evidence highlighted inline** — quotes are bolded directly inside the
+  resume/transcript text, not just listed separately
+- **Data Gaps Panel** — a dedicated, always-visible section for anything the
+  panel couldn't judge due to missing information
+- **Leaderboard** — ranks candidates by recommendation + confidence (not by
+  averaging scores, staying consistent with the challenge's core rule)
+- **Downloadable report + downloadable drift chart (PNG)**
+- **Unit tests** for all deterministic logic (`tests/test_helpers.py`, run with `pytest`)
+- **Logging** of every pipeline step and API call (`app.log`)
+
 ## Tech stack
 Python, Streamlit, Google Gemini API (`google-generativeai`), `pypdf` for
-PDF parsing, `matplotlib` for the drift chart.
+PDF parsing, `matplotlib` for the drift chart, `pytest` for unit tests.
+
+## Project structure
+```
+app.py               # Gemini calls + Streamlit UI
+helpers.py            # pure logic — no AI, no UI, fully unit-tested
+tests/test_helpers.py # unit tests for helpers.py
+```
 
 ## Setup
 
@@ -62,6 +84,14 @@ PDF parsing, `matplotlib` for the drift chart.
    ```
    streamlit run app.py
    ```
+
+## Running the tests
+```
+pytest
+```
+All logic in `helpers.py` (score parsing, evidence matching, leaderboard
+ranking, etc.) is covered — this runs independently of the Gemini API, so
+it works even with no internet or API quota.
 
 ## Usage
 - Upload (or paste) the job description once — it's shared across candidates.

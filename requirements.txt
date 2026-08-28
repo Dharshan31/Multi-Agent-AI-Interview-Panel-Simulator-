@@ -1,4 +1,7 @@
-streamlit
 google-generativeai
-python-dotenv
+matplotlib
+numpy
 pypdf
+pytest
+python-dotenv
+streamlit
